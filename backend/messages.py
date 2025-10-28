@@ -32,11 +32,11 @@ def get_all_messages():
         description: Returns all user messages
         examples:
           application/json: [
-            {"id": 1, "sender": "Margot Santiago", 
-            "receiver": "Jack Michaelson", 
+            {"id": 1, "sender": "Margot Santiago",
+            "receiver": "Jack Michaelson",
             "content": "Is the table still available?"},
-            {"id": 2, "sender": "Jack Michaelson", 
-            "receiver": "Margot Santiago", 
+            {"id": 2, "sender": "Jack Michaelson",
+            "receiver": "Margot Santiago",
             "content": "Yes! It's still available."}
           ]
     """
@@ -59,8 +59,8 @@ def get_message(msg_id):
       200:
         description: Message found
         examples:
-          application/json: {"id": 1, "sender": 
-          "Margot Santiago", "receiver": "Jack Michaelson", 
+          application/json: {"id": 1, "sender":
+          "Margot Santiago", "receiver": "Jack Michaelson",
           "content": "Is the table still available?"}
       404:
         description: Message not found
@@ -88,7 +88,7 @@ def send_message():
           required:
             - sender
             - receiver
-            - content
+            - conten
           properties:
             sender:
               type: string
@@ -103,8 +103,8 @@ def send_message():
       201:
         description: Message sent successfully (mock)
         examples:
-          application/json: {"id": 3, "sender": "Margot Santiago", 
-          "receiver": "Jack Michaelson", "content": 
+          application/json: {"id": 3, "sender": "Margot Santiago",
+          "receiver": "Jack Michaelson", "content":
           "Hi, is this item still available?"}
     """
     data = request.get_json()

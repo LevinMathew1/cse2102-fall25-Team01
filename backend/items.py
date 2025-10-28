@@ -66,8 +66,8 @@ def get_all_items():
         description: Returns a filtered list of items
         examples:
           application/json: [
-            {"id": 1, "name": "Wooden Table", "price": 75, 
-            "category": "furniture", 
+            {"id": 1, "name": "Wooden Table", "price": 75,
+            "category": "furniture",
             "style": "modern", "location": "Hartford, CT"}
           ]
     """
