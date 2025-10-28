@@ -1,11 +1,24 @@
+"""Endpoints for handling mock in-app messaging between marketplace users."""
+
 from flask import Blueprint, jsonify, request
 
 messages_bp = Blueprint("messages", __name__)
 
 mock_messages = [
-    {"id": 1, "sender": "Margot Santiago", "receiver": "Jack Michaelson", "content": "Is the table still available?"},
-    {"id": 2, "sender": "Jack Michaelson", "receiver": "Margot Santiago", "content": "Yes! It's still available."}
+    {
+        "id": 1,
+        "sender": "Margot Santiago",
+        "receiver": "Jack Michaelson",
+        "content": "Is the table still available?"
+    },
+    {
+        "id": 2,
+        "sender": "Jack Michaelson",
+        "receiver": "Margot Santiago",
+        "content": "Yes! It's still available."
+    }
 ]
+
 
 @messages_bp.route("/", methods=["GET"])
 def get_all_messages():
@@ -19,8 +32,12 @@ def get_all_messages():
         description: Returns all user messages
         examples:
           application/json: [
-            {"id": 1, "sender": "Margot Santiago", "receiver": "Jack Michaelson", "content": "Is the table still available?"},
-            {"id": 2, "sender": "Jack Michaelson", "receiver": "Margot Santiago", "content": "Yes! It's still available."}
+            {"id": 1, "sender": "Margot Santiago", 
+            "receiver": "Jack Michaelson", 
+            "content": "Is the table still available?"},
+            {"id": 2, "sender": "Jack Michaelson", 
+            "receiver": "Margot Santiago", 
+            "content": "Yes! It's still available."}
           ]
     """
     return jsonify(mock_messages)
@@ -42,7 +59,9 @@ def get_message(msg_id):
       200:
         description: Message found
         examples:
-          application/json: {"id": 1, "sender": "Margot Santiago", "receiver": "Jack Michaelson", "content": "Is the table still available?"}
+          application/json: {"id": 1, "sender": 
+          "Margot Santiago", "receiver": "Jack Michaelson", 
+          "content": "Is the table still available?"}
       404:
         description: Message not found
         examples:
@@ -84,7 +103,9 @@ def send_message():
       201:
         description: Message sent successfully (mock)
         examples:
-          application/json: {"id": 3, "sender": "Margot Santiago", "receiver": "Jack Michaelson", "content": "Hi, is this item still available?"}
+          application/json: {"id": 3, "sender": "Margot Santiago", 
+          "receiver": "Jack Michaelson", "content": 
+          "Hi, is this item still available?"}
     """
     data = request.get_json()
     new_message = {

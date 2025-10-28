@@ -1,3 +1,5 @@
+"""Endpoints for retrieving mock user data for the Marketplace API."""
+
 from flask import Blueprint, jsonify
 
 users_bp = Blueprint("users", __name__)
@@ -6,6 +8,7 @@ mock_users = [
     {"id": 1, "name": "Margot Santiago", "role": "buyer"},
     {"id": 2, "name": "Jack Michaelson", "role": "seller"},
 ]
+
 
 @users_bp.route("/", methods=["GET"])
 def get_users():

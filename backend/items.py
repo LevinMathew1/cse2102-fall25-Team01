@@ -1,8 +1,10 @@
+"""Endpoints for managing marketplace items, including filters and mock data."""
+
 from flask import Blueprint, jsonify, request
 
 items_bp = Blueprint("items", __name__)
 
-# Updated mock data with images and descriptions
+# Mock data with images and descriptions
 mock_items = [
     {
         "id": 1,
@@ -64,7 +66,9 @@ def get_all_items():
         description: Returns a filtered list of items
         examples:
           application/json: [
-            {"id": 1, "name": "Wooden Table", "price": 75, "category": "furniture", "style": "modern", "location": "Hartford, CT"}
+            {"id": 1, "name": "Wooden Table", "price": 75, 
+            "category": "furniture", 
+            "style": "modern", "location": "Hartford, CT"}
           ]
     """
     # Get optional filters
