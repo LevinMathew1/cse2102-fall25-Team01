@@ -1,0 +1,259 @@
+**Marketplace API Contract**
+Milestone: #5 – API Documentation and Testing
+
+
+GET /
+Description: Returns API status and a link to the Swagger UI.
+
+Input:
+None
+
+Output (JSON):
+{
+  "message": "Marketplace API running with mock data",
+  "swagger_url": "http://127.0.0.1:5000/apidocs/"
+}
+
+Sucess Response:
+  Status Codes:
+  200 OK
+
+
+
+GET /apidocs/
+Description: Serves the interactive Swagger UI documentation.
+
+Input:
+None
+
+Output:
+HTML/Redirect
+
+Success Response
+  Status Codes:
+  200 OK
+  302 Found - redirect to Swagger UI
+
+
+
+GET /users
+Description: Retrieves all registered users.
+
+Input:
+None
+
+Output (JSON Array):
+[
+  { "id": 1, "name": "Andrew" },
+  { "id": 2, "name": "Joshua" }
+]
+
+Sucess Response:
+  Status Codes:
+  200 OK
+Error Response:
+  Status Code:
+  500 Internal Server Error - Server issue while retrieving users
+
+
+
+POST /users
+Description: Creates a new user record.
+
+Input (JSON Body):
+{
+  "name": "Jessica"
+}
+
+Fields:
+name (string, required) - The user’s name
+
+Output (JSON Object):
+{
+  "id": 3,
+  "name": "Jessica"
+}
+Success Response:
+  Status Codes:
+  201 Created - User successfully created
+Error Response:
+  Status Codes:
+  400 Bad Request - Missing or invalid input
+  500 Internal Server Error - Unexpected server error
+
+
+
+GET /items
+Description: Retrieves all marketplace items.
+
+Input:
+None
+
+Output (JSON Array):
+[
+  { "id": 1, "name": "Laptop", "price": 999.99 },
+  { "id": 2, "name": "Headphones", "price": 199.99 }
+]
+
+Success Response:
+  Status Codes:
+  200 OK
+Error Response:
+  Status Code:
+  500 Internal Server Error
+
+
+
+GET /items/<id>
+Description: Retrieves details for a single item by ID.
+
+Input (Path Parameter):
+id (integer) - The unique item ID
+
+Output (JSON Object):
+{
+  "id": 1,
+  "name": "Laptop",
+  "price": 999.99,
+  "description": "High-performance laptop"
+}
+
+Success Response:
+  Status Codes:
+  200 OK
+Error Response:
+  Status Code:
+  404 Not Found - Item not found
+
+
+
+POST /items
+Description: Creates a new item for sale.
+
+Input (JSON Body):
+{
+  "name": "Smartphone",
+  "price": 799.99,
+  "description": "Latest model with 5G support"
+}
+
+Fields:
+name (string, required)
+price (float, required)
+description (string, optional)
+
+Output (JSON Object):
+{
+  "id": 3,
+  "name": "Smartphone",
+  "price": 799.99,
+  "description": "Latest model with 5G support"
+}
+
+Success Response:
+  Status Codes:
+  201 Created
+Error Response
+  Status Codes:
+  400 Bad Request
+  500 Internal Server Error
+
+
+
+PUT /items/<id>
+Description: Updates details for an existing item.
+
+Input (Path Parameter):
+id (integer) - Item ID to update
+
+Input (JSON Body):
+{
+  "name": "Gaming Laptop",
+  "price": 1299.99
+}
+
+Output (JSON Object):
+{
+  "id": 1,
+  "name": "Gaming Laptop",
+  "price": 1299.99
+}
+
+Success Response:
+  Status Codes:
+  200 OK - Item updated
+Error Response:
+  Status Codes:
+  400 Bad Request - Invalid input
+  404 Not Found - Item not found
+
+
+
+DELETE /items/<id>
+Description: Deletes an existing item by ID.
+
+Input:
+Path parameter id (integer)
+
+Output:
+{ "message": "Item deleted successfully" }
+
+Success Response:
+  Status Codes:
+  200 OK
+Error Response:
+  Status Code:
+  404 Not Found
+
+
+
+GET /messages
+Description: Retrieves all user-to-user messages.
+
+Input:
+None
+
+Output:
+[
+  { "id": 1, "sender_id": 1, "receiver_id": 2, "content": "Hello!" },
+  { "id": 2, "sender_id": 2, "receiver_id": 1, "content": "Hi there!" }
+]
+
+Success Response:
+  Status Codes:
+  200 OK
+Error Response:
+  Status Code:
+  500 Internal Server Error
+
+
+
+POST /messages
+Description: Sends a message between users.
+
+Input (JSON Body):
+{
+  "sender_id": 1,
+  "receiver_id": 2,
+  "content": "Is this item still available?"
+}
+
+Fields:
+sender_id (integer, required)
+receiver_id (integer, required)
+content (string, required)
+
+Output:
+{
+  "id": 3,
+  "sender_id": 1,
+  "receiver_id": 2,
+  "content": "Is this item still available?"
+}
+
+Success Response:
+  Status Codes:
+  201 Created
+Error Response:
+  Status Codes:
+  400 Bad Request
