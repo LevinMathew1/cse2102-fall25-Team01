@@ -33,9 +33,23 @@ def home():
     """Root endpoint returning API status and link to Swagger UI."""
     return jsonify({
         "message": "Marketplace API running with mock data",
-        "swagger_url": "http://127.0.0.1:5000/apidocs/"
+        "swagger_url": "http://127.0.0.1:5001/apidocs/"
     })
+
+@app.route("/db-status", methods=["GET"])
+def db_status():
+    """Check SQLite database connectivity."""
+    import sqlite3
+    try:
+        conn = sqlite3.connect("backend/database.db")
+        conn.execute("SELECT 1")
+        conn.close()
+        return jsonify({"database": "connected"}), 200
+    except Exception as e:
+        return jsonify({"database": "error", "details": str(e)}), 500
+
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)
+

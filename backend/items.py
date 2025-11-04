@@ -1,42 +1,18 @@
-"""Endpoints for managing marketplace items, including filters and mock data."""
+"""Endpoints for managing marketplace items using SQLite database."""
 
+import sqlite3
 from flask import Blueprint, jsonify, request
 
 items_bp = Blueprint("items", __name__)
+DB_PATH = "backend/database.db"  # path to your SQLite file
 
-# Mock data with images and descriptions
-mock_items = [
-    {
-        "id": 1,
-        "name": "Wooden Table",
-        "price": 75,
-        "category": "furniture",
-        "style": "modern",
-        "location": "Hartford, CT",
-        "description": "Solid oak table, lightly used, seats 4.",
-        "image_url": "https://example.com/images/table.jpg"
-    },
-    {
-        "id": 2,
-        "name": "Leather Jacket",
-        "price": 120,
-        "category": "clothing",
-        "style": "vintage",
-        "location": "New Haven, CT",
-        "description": "Genuine leather jacket in great condition.",
-        "image_url": "https://example.com/images/jacket.jpg"
-    },
-    {
-        "id": 3,
-        "name": "Desk Lamp",
-        "price": 25,
-        "category": "home decor",
-        "style": "minimalist",
-        "location": "Storrs, CT",
-        "description": "LED lamp, energy efficient, perfect for study desks.",
-        "image_url": "https://example.com/images/lamp.jpg"
-    }
-]
+
+# Helper function to connect to database
+def get_db_connection():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row  
+    return conn
+
 
 @items_bp.route("/", methods=["GET"])
 def get_all_items():
@@ -64,27 +40,31 @@ def get_all_items():
     responses:
       200:
         description: Returns a filtered list of items
-        examples:
-          application/json: [
-            {"id": 1, "name": "Wooden Table", "price": 75,
-            "category": "furniture",
-            "style": "modern", "location": "Hartford, CT"}
-          ]
     """
-    # Get optional filters
     category = request.args.get("category")
     style = request.args.get("style")
     location = request.args.get("location")
 
-    filtered = mock_items
-    if category:
-        filtered = [i for i in filtered if i["category"].lower() == category.lower()]
-    if style:
-        filtered = [i for i in filtered if i["style"].lower() == style.lower()]
-    if location:
-        filtered = [i for i in filtered if location.lower() in i["location"].lower()]
+    query = "SELECT * FROM items WHERE 1=1"
+    params = []
 
-    return jsonify(filtered)
+    if category:
+        query += " AND LOWER(category)=LOWER(?)"
+        params.append(category)
+    if style:
+        query += " AND LOWER(style)=LOWER(?)"
+        params.append(style)
+    if location:
+        query += " AND LOWER(location) LIKE LOWER(?)"
+        params.append(f"%{location}%")
+
+    conn = get_db_connection()
+    rows = conn.execute(query, params).fetchall()
+    conn.close()
+
+    items = [dict(row) for row in rows]
+    return jsonify(items), 200
+
 
 @items_bp.route("/<int:item_id>", methods=["GET"])
 def get_item(item_id):
@@ -105,10 +85,15 @@ def get_item(item_id):
       404:
         description: Item not found
     """
-    item = next((i for i in mock_items if i["id"] == item_id), None)
-    if not item:
+    conn = get_db_connection()
+    row = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
+    conn.close()
+
+    if row is None:
         return jsonify({"error": "Item not found"}), 404
-    return jsonify(item)
+
+    return jsonify(dict(row)), 200
+
 
 @items_bp.route("/", methods=["POST"])
 def add_item():
@@ -150,18 +135,30 @@ def add_item():
               example: "https://example.com/images/lamp.jpg"
     responses:
       201:
-        description: Item created (mock)
+        description: Item created
     """
     data = request.get_json()
-    new_item = {
-        "id": len(mock_items) + 1,
-        "name": data.get("name"),
-        "price": data.get("price"),
-        "category": data.get("category", "misc"),
-        "style": data.get("style", "default"),
-        "location": data.get("location", "N/A"),
-        "description": data.get("description", ""),
-        "image_url": data.get("image_url", "")
-    }
-    mock_items.append(new_item)
-    return jsonify(new_item), 201
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO items (name, price, category, style, location, description, image_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            data.get("name"),
+            data.get("price"),
+            data.get("category"),
+            data.get("style"),
+            data.get("location"),
+            data.get("description"),
+            data.get("image_url"),
+        ),
+    )
+
+    conn.commit()
+    new_id = cursor.lastrowid
+    conn.close()
+
+    return jsonify({"id": new_id, **data}), 201

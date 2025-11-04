@@ -1,1 +1,60 @@
+## Instructions for the TA
 
+Follow these steps to run the project in the exact same way it runs locally.
+
+---
+
+### (1) Run the Database Initialization Code
+
+1. Open your terminal in the **root directory** of the project (the same level as the `backend` folder).
+
+2. Run the following command to create and initialize the SQLite database:
+
+   ```bash
+   python backend/init_db.py
+
+
+3. This script will:
+
+Create a database file called backend/database.db (if it doesn’t already exist)
+
+Create the required tables: users, items, and messages
+
+Insert sample data into each table for testing
+
+4. You can confirm that the tables were created successfully by running:
+
+sqlite3 backend/database.db
+.tables
+
+
+Expected output:
+items  messages  users
+
+
+(2) Start the Backend API Server
+
+1. From the project root, run the Flask application:
+
+python -m backend.main
+
+2. Once the server starts, you should see output similar to:
+
+* Running on http://127.0.0.1:5001
+
+
+3. Open your web browser and go to:
+
+Swagger Documentation: http://127.0.0.1:5001/apidocs/
+
+Database Health Check: http://127.0.0.1:5001/db-status
+
+If the /db-status route returns:
+
+{"database": "connected"}
+
+4. Check Database Data
+sqlite3 backend/database.db
+SELECT * FROM users;
+SELECT * FROM items;
+SELECT * FROM messages;
