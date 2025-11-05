@@ -1,51 +1,41 @@
-"""Endpoints for handling mock in-app messaging between marketplace users."""
+# pylint: disable=R0801
+"""Endpoints for handling in-app messaging between marketplace users using SQLite."""
 
+import sqlite3
 from flask import Blueprint, jsonify, request
 
 messages_bp = Blueprint("messages", __name__)
+DB_PATH = "backend/database.db"
 
-mock_messages = [
-    {
-        "id": 1,
-        "sender": "Margot Santiago",
-        "receiver": "Jack Michaelson",
-        "content": "Is the table still available?"
-    },
-    {
-        "id": 2,
-        "sender": "Jack Michaelson",
-        "receiver": "Margot Santiago",
-        "content": "Yes! It's still available."
-    }
-]
+
+def get_db_connection():
+    """Establish a connection to the SQLite database."""
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
 @messages_bp.route("/", methods=["GET"])
 def get_all_messages():
     """
-    Get all messages
+    Retrieve all stored messages.
     ---
     tags:
       - Messages
     responses:
       200:
-        description: Returns all user messages
-        examples:
-          application/json: [
-            {"id": 1, "sender": "Margot Santiago",
-            "receiver": "Jack Michaelson",
-            "content": "Is the table still available?"},
-            {"id": 2, "sender": "Jack Michaelson",
-            "receiver": "Margot Santiago",
-            "content": "Yes! It's still available."}
-          ]
+        description: Successfully retrieved all messages from the database.
     """
-    return jsonify(mock_messages)
+    conn = get_db_connection()
+    rows = conn.execute("SELECT * FROM messages").fetchall()
+    conn.close()
+    return jsonify([dict(row) for row in rows]), 200
+
 
 @messages_bp.route("/<int:msg_id>", methods=["GET"])
 def get_message(msg_id):
     """
-    Get message by ID
+    Retrieve a message by ID.
     ---
     tags:
       - Messages
@@ -57,62 +47,58 @@ def get_message(msg_id):
         description: ID of the message to retrieve
     responses:
       200:
-        description: Message found
-        examples:
-          application/json: {"id": 1, "sender":
-          "Margot Santiago", "receiver": "Jack Michaelson",
-          "content": "Is the table still available?"}
+        description: Message retrieved successfully
       404:
         description: Message not found
-        examples:
-          application/json: {"error": "Message not found"}
     """
-    message = next((m for m in mock_messages if m["id"] == msg_id), None)
-    if not message:
+    conn = get_db_connection()
+    row = conn.execute("SELECT * FROM messages WHERE id = ?", (msg_id,)).fetchone()
+    conn.close()
+
+    if row is None:
         return jsonify({"error": "Message not found"}), 404
-    return jsonify(message)
+
+    return jsonify(dict(row)), 200
+
 
 @messages_bp.route("/", methods=["POST"])
 def send_message():
     """
-    Send a new message
+    Insert a new message into the database.
     ---
     tags:
       - Messages
-    parameters:
-      - name: body
-        in: body
-        required: true
-        schema:
-          id: Message
-          required:
-            - sender
-            - receiver
-            - conten
-          properties:
-            sender:
-              type: string
-              example: "Margot Santiago"
-            receiver:
-              type: string
-              example: "Jack Michaelson"
-            content:
-              type: string
-              example: "Hi, is this item still available?"
+    requestBody:
+      description: Message data to be added
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              sender:
+                type: string
+                example: "Alice"
+              receiver:
+                type: string
+                example: "Bob"
+              content:
+                type: string
+                example: "Hi, is the item still available?"
     responses:
       201:
-        description: Message sent successfully (mock)
-        examples:
-          application/json: {"id": 3, "sender": "Margot Santiago",
-          "receiver": "Jack Michaelson", "content":
-          "Hi, is this item still available?"}
+        description: Message successfully added to the database.
     """
     data = request.get_json()
-    new_message = {
-        "id": len(mock_messages) + 1,
-        "sender": data.get("sender"),
-        "receiver": data.get("receiver"),
-        "content": data.get("content")
-    }
-    mock_messages.append(new_message)
-    return jsonify(new_message), 201
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "INSERT INTO messages (sender, receiver, content) VALUES (?, ?, ?)",
+        (data.get("sender"), data.get("receiver"), data.get("content")),
+    )
+    conn.commit()
+    new_id = cursor.lastrowid
+    conn.close()
+
+    return jsonify({"id": new_id, **data}), 201
