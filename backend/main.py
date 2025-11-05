@@ -1,3 +1,4 @@
+# pylint: disable=import-error
 """Main Flask application entry point for the Marketplace API."""
 
 import sqlite3
