@@ -19,7 +19,7 @@ swagger_template = {
         "description": "Flask API for Marketplace (Milestone #5)",
         "version": "1.0.0",
     },
-    "host": "localhost:5001",
+    "host": "localhost:5000",
     "basePath": "/",
     "schemes": ["http"],
 }

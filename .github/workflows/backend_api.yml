@@ -41,8 +41,8 @@ jobs:
 
       - name: Start Flask app in background
         run: |
-          nohup python main.py > server.log 2>&1 & echo $! > flask.pid
-          sleep 5
+          nohup python backend/main.py > server.log 2>&1 & echo $! > flask.pid
+          sleep 10
 
       - name: Run pytest (HTTP calls to the API)
         env:
