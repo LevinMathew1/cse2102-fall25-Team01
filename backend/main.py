@@ -40,9 +40,9 @@ def health():
 def home():
     """Root endpoint returning API status and Swagger link."""
     return jsonify({
-        "message": "Marketplace API running with database connection",
-        "swagger_url": "http://127.0.0.1:5000/apidocs/"
-    })
+        "message": "Marketplace API running with mock data",
+        "swagger_url": "/apidocs/"
+    }), 200
 
 # Database connectivity route
 @app.route("/db-status", methods=["GET"])
