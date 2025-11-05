@@ -29,11 +29,6 @@ app.register_blueprint(items_bp, url_prefix="/items")
 app.register_blueprint(users_bp, url_prefix="/users")
 app.register_blueprint(messages_bp, url_prefix="/messages")
 
-# Health check (for CI readiness)
-@app.route("/health", methods=["GET"])
-def health():
-    """Simple health check endpoint for CI to verify the API is running."""
-    return jsonify({"status": "ok"}), 200
 
 # Root route required by test_home_route_http
 @app.route("/", methods=["GET"])
@@ -43,6 +38,12 @@ def home():
         "message": "Marketplace API running with mock data",
         "swagger_url": "/apidocs/"
     }), 200
+
+@app.route("/health", methods=["GET"])
+def health_check():
+    """Simple health check endpoint for CI/CD readiness probe."""
+    return jsonify({"status": "ok"}), 200
+
 
 # Database connectivity route
 @app.route("/db-status", methods=["GET"])
