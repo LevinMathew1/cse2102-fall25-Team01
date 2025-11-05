@@ -37,7 +37,7 @@ swagger = Swagger(app, template=swagger_template)
 def home():
     """Root endpoint returning API status and Swagger link."""
     return jsonify({
-        "message": "Marketplace API running with database connection",
+        "message": "Marketplace API running with mock data",
         "swagger_url": "http://127.0.0.1:5000/apidocs/"
     })
 
