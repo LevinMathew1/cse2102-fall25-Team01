@@ -1,4 +1,4 @@
-name: Backend API CI/CD 2 
+name: Backend API CI/CD 2
 
 on:
   push:
@@ -30,6 +30,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Some self-hosted runners miss lsb_release; required by setup-python on some distros
+      - name: Install lsb-release
+        run: |
+          if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y lsb-release
+          elif command -v yum >/dev/null 2>&1; then
+            sudo yum install -y redhat-lsb-core
+          else
+            echo "Skipping lsb_release install (unknown distro)"
+          fi
+
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
@@ -46,15 +57,14 @@ jobs:
         run: |
           pylint $(git ls-files '*.py' ':!:tests/**')
 
-      - name: Start API (background) and wait for readiness
+      # Start API from repo root so "python -m backend.main" resolves correctly
+      - name: Start API (background) and wait for "/"
         working-directory: .
         env:
           PORT: 5000
         run: |
-          # Start Flask app as a module (works on all Flask versions)
           nohup python -m backend.main > backend/server.log 2>&1 & echo $! > backend/flask.pid
 
-          # Wait for the root endpoint to respond
           for i in {1..40}; do
             if curl -fsS "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
               echo "API is up"; break
@@ -63,10 +73,25 @@ jobs:
             sleep 2
           done
 
-          # Fail with logs if still unreachable
           if ! curl -fsS "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
             echo "API failed to start. Tail of server.log:"
-            tail -n 200 backend/server.log |
+            tail -n 200 backend/server.log || true
+            exit 1
+          fi
+
+      - name: Run HTTP pytests
+        working-directory: ./backend
+        env:
+          API_BASE_URL: ${{ env.API_BASE_URL }}
+        run: pytest -v --maxfail=1 --disable-warnings
+
+      - name: Stop API & show tail of logs
+        if: always()
+        working-directory: .
+        run: |
+          if [ -f backend/flask.pid ]; then kill $(cat backend/flask.pid) || true; fi
+          echo "----- server.log (last 200 lines) -----"
+          tail -n 200 backend/server.log || true
 
 
       - name: Stop Flask app
