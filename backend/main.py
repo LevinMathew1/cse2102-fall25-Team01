@@ -1,5 +1,6 @@
 """Main Flask application entry point for the Marketplace API."""
 
+import sqlite3
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flasgger import Swagger
@@ -7,9 +8,8 @@ from backend.items import items_bp
 from backend.users import users_bp
 from backend.messages import messages_bp
 
-
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 swagger_template = {
     "info": {
@@ -17,7 +17,7 @@ swagger_template = {
         "description": "Flask API for Marketplace (Milestone #5)",
         "version": "1.0.0",
     },
-    "host": "localhost:5000",
+    "host": "localhost:5001",
     "basePath": "/",
     "schemes": ["http"],
 }
@@ -30,26 +30,24 @@ app.register_blueprint(messages_bp, url_prefix="/messages")
 
 @app.route("/", methods=["GET"])
 def home():
-    """Root endpoint returning API status and link to Swagger UI."""
+    """Root endpoint returning API status and Swagger link."""
     return jsonify({
-        "message": "Marketplace API running with mock data",
+        "message": "Marketplace API running with database connection",
         "swagger_url": "http://127.0.0.1:5001/apidocs/"
     })
 
+
 @app.route("/db-status", methods=["GET"])
 def db_status():
-    """Check SQLite database connectivity."""
-    import sqlite3
+    """Verify SQLite database connection."""
     try:
         conn = sqlite3.connect("backend/database.db")
-        conn.execute("SELECT 1")
+        conn.execute("SELECT name FROM sqlite_master WHERE type='table';")
         conn.close()
         return jsonify({"database": "connected"}), 200
-    except Exception as e:
-        return jsonify({"database": "error", "details": str(e)}), 500
-
+    except sqlite3.Error:
+        return jsonify({"database": "error"}), 500
 
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
-

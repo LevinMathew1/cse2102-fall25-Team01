@@ -1,3 +1,4 @@
+# pylint: disable=R0801
 """Endpoints for managing marketplace users using SQLite database."""
 
 import sqlite3
@@ -7,8 +8,8 @@ users_bp = Blueprint("users", __name__)
 DB_PATH = "backend/database.db"
 
 
-# Helper: connect to database
 def get_db_connection():
+    """Establish a connection to the SQLite database."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -16,42 +17,16 @@ def get_db_connection():
 
 @users_bp.route("/", methods=["GET"])
 def get_all_users():
-    """
-    Get all users
-    ---
-    tags:
-      - Users
-    responses:
-      200:
-        description: Returns all users in the system
-    """
+    """Retrieve all registered users."""
     conn = get_db_connection()
     rows = conn.execute("SELECT * FROM users").fetchall()
     conn.close()
-
-    users = [dict(row) for row in rows]
-    return jsonify(users), 200
+    return jsonify([dict(row) for row in rows]), 200
 
 
 @users_bp.route("/<int:user_id>", methods=["GET"])
 def get_user(user_id):
-    """
-    Get a specific user by ID
-    ---
-    tags:
-      - Users
-    parameters:
-      - name: user_id
-        in: path
-        type: integer
-        required: true
-        description: ID of the user to retrieve
-    responses:
-      200:
-        description: User found
-      404:
-        description: User not found
-    """
+    """Retrieve a specific user by ID."""
     conn = get_db_connection()
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     conn.close()
@@ -64,31 +39,7 @@ def get_user(user_id):
 
 @users_bp.route("/", methods=["POST"])
 def create_user():
-    """
-    Create a new user
-    ---
-    tags:
-      - Users
-    parameters:
-      - name: body
-        in: body
-        required: true
-        schema:
-          id: User
-          required:
-            - name
-            - role
-          properties:
-            name:
-              type: string
-              example: "Jessica Parker"
-            role:
-              type: string
-              example: "seller"
-    responses:
-      201:
-        description: User created successfully
-    """
+    """Insert a new user record into the database."""
     data = request.get_json()
     name = data.get("name")
     role = data.get("role")

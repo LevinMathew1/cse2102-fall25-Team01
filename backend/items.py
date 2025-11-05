@@ -1,46 +1,23 @@
+# pylint: disable=R0801
 """Endpoints for managing marketplace items using SQLite database."""
 
 import sqlite3
 from flask import Blueprint, jsonify, request
 
 items_bp = Blueprint("items", __name__)
-DB_PATH = "backend/database.db"  # path to your SQLite file
+DB_PATH = "backend/database.db"
 
 
-# Helper function to connect to database
 def get_db_connection():
+    """Establish a connection to the SQLite database."""
     conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row  
+    conn.row_factory = sqlite3.Row
     return conn
 
 
 @items_bp.route("/", methods=["GET"])
 def get_all_items():
-    """
-    Get all items (with optional filters)
-    ---
-    tags:
-      - Items
-    parameters:
-      - name: category
-        in: query
-        type: string
-        required: false
-        description: Filter by category (e.g. furniture, clothing)
-      - name: style
-        in: query
-        type: string
-        required: false
-        description: Filter by style (e.g. modern, vintage)
-      - name: location
-        in: query
-        type: string
-        required: false
-        description: Filter by location
-    responses:
-      200:
-        description: Returns a filtered list of items
-    """
+    """Retrieve all items with optional filters for category, style, or location."""
     category = request.args.get("category")
     style = request.args.get("style")
     location = request.args.get("location")
@@ -62,29 +39,12 @@ def get_all_items():
     rows = conn.execute(query, params).fetchall()
     conn.close()
 
-    items = [dict(row) for row in rows]
-    return jsonify(items), 200
+    return jsonify([dict(row) for row in rows]), 200
 
 
 @items_bp.route("/<int:item_id>", methods=["GET"])
 def get_item(item_id):
-    """
-    Get item by ID
-    ---
-    tags:
-      - Items
-    parameters:
-      - name: item_id
-        in: path
-        type: integer
-        required: true
-        description: The ID of the item to retrieve
-    responses:
-      200:
-        description: Item data
-      404:
-        description: Item not found
-    """
+    """Retrieve a specific item by its ID."""
     conn = get_db_connection()
     row = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
     conn.close()
@@ -97,46 +57,7 @@ def get_item(item_id):
 
 @items_bp.route("/", methods=["POST"])
 def add_item():
-    """
-    Add a new item
-    ---
-    tags:
-      - Items
-    parameters:
-      - name: body
-        in: body
-        required: true
-        schema:
-          id: Item
-          required:
-            - name
-            - price
-          properties:
-            name:
-              type: string
-              example: "Desk Lamp"
-            price:
-              type: number
-              example: 30
-            category:
-              type: string
-              example: "home decor"
-            style:
-              type: string
-              example: "minimalist"
-            location:
-              type: string
-              example: "Hartford, CT"
-            description:
-              type: string
-              example: "Energy-saving lamp in great condition"
-            image_url:
-              type: string
-              example: "https://example.com/images/lamp.jpg"
-    responses:
-      201:
-        description: Item created
-    """
+    """Insert a new item record into the database."""
     data = request.get_json()
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -156,7 +77,6 @@ def add_item():
             data.get("image_url"),
         ),
     )
-
     conn.commit()
     new_id = cursor.lastrowid
     conn.close()
