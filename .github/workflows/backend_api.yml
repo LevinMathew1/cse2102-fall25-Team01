@@ -1,22 +1,28 @@
-name: Backend API CI/CD
+name: Backend API CI/CD 2
 
 on:
   push:
-    branches:
-      - main
-      - develop
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/**'
   pull_request:
-    branches:
-      - main
-      - develop
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/**'
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  backend_ci:
+  lint_test:
     runs-on: self-hosted
-    strategy:
-      matrix:
-        python-version: ["3.10"]
-
+    env:
+      API_BASE_URL: http://127.0.0.1:5000
+      PORT: 5000
+      FLASK_ENV: testing
     defaults:
       run:
         working-directory: ./backend
@@ -24,30 +30,69 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
+      # Some self-hosted runners miss lsb_release; required by setup-python on some distros
+      - name: Install lsb-release
+        run: |
+          if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y lsb-release
+          elif command -v yum >/dev/null 2>&1; then
+            sudo yum install -y redhat-lsb-core
+          else
+            echo "Skipping lsb_release install (unknown distro)"
+          fi
+
+      - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: '3.10'
+          cache: 'pip'
 
-      - name: Install dependencies (pylint, pytest, Flask, etc.)
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pylint pytest requests flask flask_cors flasgger
+          pip install pytest httpx pylint flask flask_cors flasgger
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Lint with pylint
+      - name: Lint (backend only)
         run: |
           pylint $(git ls-files '*.py' ':!:tests/**')
 
-      - name: Start Flask app in background
-        run: |
-          nohup python main.py > server.log 2>&1 & echo $! > flask.pid
-          sleep 5
-
-      - name: Run pytest (HTTP calls to the API)
+      # Start API from repo root so "python -m backend.main" resolves correctly
+      - name: Start API (background) and wait for "/"
+        working-directory: .
         env:
-          API_BASE_URL: http://127.0.0.1:5000
+          PORT: 5000
+        run: |
+          nohup python -m backend.main > backend/server.log 2>&1 & echo $! > backend/flask.pid
+
+          for i in {1..40}; do
+            if curl -fsS "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
+              echo "API is up"; break
+            fi
+            echo "Waiting for API... ($i/40)"
+            sleep 2
+          done
+
+          if ! curl -fsS "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
+            echo "API failed to start. Tail of server.log:"
+            tail -n 200 backend/server.log || true
+            exit 1
+          fi
+
+      - name: Run HTTP pytests
+        working-directory: ./backend
+        env:
+          API_BASE_URL: ${{ env.API_BASE_URL }}
         run: pytest -v --maxfail=1 --disable-warnings
+
+      - name: Stop API & show tail of logs
+        if: always()
+        working-directory: .
+        run: |
+          if [ -f backend/flask.pid ]; then kill $(cat backend/flask.pid) || true; fi
+          echo "----- server.log (last 200 lines) -----"
+          tail -n 200 backend/server.log || true
+
 
       - name: Stop Flask app
         if: always()
