@@ -39,6 +39,7 @@ def home():
         "swagger_url": "/apidocs/"
     }), 200
 
+
 @app.route("/health", methods=["GET"])
 def health_check():
     """Simple health check endpoint for CI/CD readiness probe."""
@@ -57,6 +58,7 @@ def db_status():
     except sqlite3.Error:
         return jsonify({"database": "error"}), 500
 
-# Run on port 5000 (required by CI)
+
+# ✅ Run on all interfaces (required by CI runner)
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(host="0.0.0.0", port=5000, debug=True)
