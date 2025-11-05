@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install dependencies (pylint, pytest, Flask, etc.)
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pylint pytest requests flask flask_cors flasgger
@@ -42,7 +42,10 @@ jobs:
       - name: Start Flask app in background
         run: |
           nohup python backend/main.py > server.log 2>&1 & echo $! > flask.pid
-          sleep 10
+          echo "Waiting for Flask to start..."
+          sleep 15
+          echo "Checking if Flask is running:"
+          curl -v http://127.0.0.1:5000/ || true
 
       - name: Run pytest (HTTP calls to the API)
         env:
