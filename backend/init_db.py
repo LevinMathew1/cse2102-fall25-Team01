@@ -26,6 +26,7 @@ def initialize_database():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             price REAL NOT NULL,
+            qty INTEGER NOT NULL,
             category TEXT,
             style TEXT,
             location TEXT,
