@@ -8,9 +8,11 @@ from backend.items import items_bp
 from backend.users import users_bp
 from backend.messages import messages_bp
 
+# Initialize Flask
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})
 
+# Swagger configuration
 swagger_template = {
     "info": {
         "title": "Marketplace API",
@@ -21,11 +23,14 @@ swagger_template = {
     "basePath": "/",
     "schemes": ["http"],
 }
-swagger = Swagger(app, template=swagger_template)
 
+# Register Blueprints first (important for Flasgger route discovery)
 app.register_blueprint(items_bp, url_prefix="/items")
 app.register_blueprint(users_bp, url_prefix="/users")
 app.register_blueprint(messages_bp, url_prefix="/messages")
+
+# Initialize Swagger after blueprints
+swagger = Swagger(app, template=swagger_template)
 
 
 @app.route("/", methods=["GET"])
@@ -33,13 +38,23 @@ def home():
     """Root endpoint returning API status and Swagger link."""
     return jsonify({
         "message": "Marketplace API running with database connection",
-        "swagger_url": "http://127.0.0.1:5001/apidocs/"
+        "swagger_url": "http://127.0.0.1:5000/apidocs/"
     })
 
 
 @app.route("/db-status", methods=["GET"])
 def db_status():
-    """Verify SQLite database connection."""
+    """
+    Check database connection
+    ---
+    tags:
+      - System
+    responses:
+      200:
+        description: Database connection successful
+      500:
+        description: Database connection failed
+    """
     try:
         conn = sqlite3.connect("backend/database.db")
         conn.execute("SELECT name FROM sqlite_master WHERE type='table';")
@@ -50,4 +65,4 @@ def db_status():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=True, port=5000)

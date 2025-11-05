@@ -17,7 +17,15 @@ def get_db_connection():
 
 @messages_bp.route("/", methods=["GET"])
 def get_all_messages():
-    """Retrieve all stored messages."""
+    """
+    Retrieve all stored messages.
+    ---
+    tags:
+      - Messages
+    responses:
+      200:
+        description: Successfully retrieved all messages from the database.
+    """
     conn = get_db_connection()
     rows = conn.execute("SELECT * FROM messages").fetchall()
     conn.close()
@@ -26,7 +34,23 @@ def get_all_messages():
 
 @messages_bp.route("/<int:msg_id>", methods=["GET"])
 def get_message(msg_id):
-    """Retrieve a message by ID."""
+    """
+    Retrieve a message by ID.
+    ---
+    tags:
+      - Messages
+    parameters:
+      - name: msg_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the message to retrieve
+    responses:
+      200:
+        description: Message retrieved successfully
+      404:
+        description: Message not found
+    """
     conn = get_db_connection()
     row = conn.execute("SELECT * FROM messages WHERE id = ?", (msg_id,)).fetchone()
     conn.close()
@@ -39,7 +63,32 @@ def get_message(msg_id):
 
 @messages_bp.route("/", methods=["POST"])
 def send_message():
-    """Insert a new message into the database."""
+    """
+    Insert a new message into the database.
+    ---
+    tags:
+      - Messages
+    requestBody:
+      description: Message data to be added
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              sender:
+                type: string
+                example: "Alice"
+              receiver:
+                type: string
+                example: "Bob"
+              content:
+                type: string
+                example: "Hi, is the item still available?"
+    responses:
+      201:
+        description: Message successfully added to the database.
+    """
     data = request.get_json()
     conn = get_db_connection()
     cursor = conn.cursor()

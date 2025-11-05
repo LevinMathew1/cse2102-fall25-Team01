@@ -17,7 +17,31 @@ def get_db_connection():
 
 @items_bp.route("/", methods=["GET"])
 def get_all_items():
-    """Retrieve all items with optional filters for category, style, or location."""
+    """
+    Retrieve all items with optional filters for category, style, or location.
+    ---
+    tags:
+      - Items
+    parameters:
+      - name: category
+        in: query
+        type: string
+        required: false
+        description: Filter by category (e.g., furniture)
+      - name: style
+        in: query
+        type: string
+        required: false
+        description: Filter by style (e.g., modern)
+      - name: location
+        in: query
+        type: string
+        required: false
+        description: Filter by location substring
+    responses:
+      200:
+        description: Successfully retrieved filtered items
+    """
     category = request.args.get("category")
     style = request.args.get("style")
     location = request.args.get("location")
@@ -44,7 +68,23 @@ def get_all_items():
 
 @items_bp.route("/<int:item_id>", methods=["GET"])
 def get_item(item_id):
-    """Retrieve a specific item by its ID."""
+    """
+    Retrieve a specific item by its ID.
+    ---
+    tags:
+      - Items
+    parameters:
+      - name: item_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the item to retrieve
+    responses:
+      200:
+        description: Item retrieved successfully
+      404:
+        description: Item not found
+    """
     conn = get_db_connection()
     row = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
     conn.close()
@@ -57,7 +97,37 @@ def get_item(item_id):
 
 @items_bp.route("/", methods=["POST"])
 def add_item():
-    """Insert a new item record into the database."""
+    """
+    Insert a new item record into the database.
+    ---
+    tags:
+      - Items
+    requestBody:
+      description: Item object that needs to be added
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              price:
+                type: number
+              category:
+                type: string
+              style:
+                type: string
+              location:
+                type: string
+              description:
+                type: string
+              image_url:
+                type: string
+    responses:
+      201:
+        description: Item successfully added
+    """
     data = request.get_json()
     conn = get_db_connection()
     cursor = conn.cursor()

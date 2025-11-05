@@ -17,7 +17,15 @@ def get_db_connection():
 
 @users_bp.route("/", methods=["GET"])
 def get_all_users():
-    """Retrieve all registered users."""
+    """
+    Retrieve all registered users.
+    ---
+    tags:
+      - Users
+    responses:
+      200:
+        description: Successfully retrieved all users from the database
+    """
     conn = get_db_connection()
     rows = conn.execute("SELECT * FROM users").fetchall()
     conn.close()
@@ -26,7 +34,23 @@ def get_all_users():
 
 @users_bp.route("/<int:user_id>", methods=["GET"])
 def get_user(user_id):
-    """Retrieve a specific user by ID."""
+    """
+    Retrieve a specific user by ID.
+    ---
+    tags:
+      - Users
+    parameters:
+      - name: user_id
+        in: path
+        type: integer
+        required: true
+        description: The ID of the user to retrieve
+    responses:
+      200:
+        description: User found
+      404:
+        description: User not found
+    """
     conn = get_db_connection()
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     conn.close()
@@ -39,7 +63,31 @@ def get_user(user_id):
 
 @users_bp.route("/", methods=["POST"])
 def create_user():
-    """Insert a new user record into the database."""
+    """
+    Insert a new user record into the database.
+    ---
+    tags:
+      - Users
+    requestBody:
+      description: User data to add
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                example: "James Doe"
+              role:
+                type: string
+                example: "seller"
+    responses:
+      201:
+        description: User successfully created
+      400:
+        description: Missing required fields
+    """
     data = request.get_json()
     name = data.get("name")
     role = data.get("role")
