@@ -4,9 +4,10 @@ import sqlite3
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flasgger import Swagger
-from backend.items import items_bp
-from backend.users import users_bp
-from backend.messages import messages_bp
+from items import items_bp
+from users import users_bp
+from messages import messages_bp
+
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})
@@ -59,6 +60,6 @@ def db_status():
         return jsonify({"database": "error"}), 500
 
 
-# ✅ Run on all interfaces (required by CI runner)
+# Run on all interfaces (required by CI runner)
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
