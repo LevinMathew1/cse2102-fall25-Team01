@@ -50,6 +50,4 @@ jobs:
           name: frontend-coverage
           path: frontend/coverage
 
-        with:
-          name: frontend-coverage
-          path: frontend/coverage
+        
