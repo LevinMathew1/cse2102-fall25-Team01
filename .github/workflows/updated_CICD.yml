@@ -80,7 +80,7 @@ jobs:
       # (Optional) Upload logs if something failed
       - name: Upload server.log artifact (on failure)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v3
         with:
           name: server-log
           path: backend/server.log
